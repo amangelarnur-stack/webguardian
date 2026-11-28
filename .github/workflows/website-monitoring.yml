@@ -1,0 +1,32 @@
+name: Scheduled website monitoring
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webguardian-scheduled-monitoring
+  cancel-in-progress: false
+
+jobs:
+  check-due-websites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger due checks
+        env:
+          API_URL: ${{ secrets.MONITORING_API_URL }}
+          CRON_SECRET: ${{ secrets.MONITORING_CRON_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$API_URL"
+          test -n "$CRON_SECRET"
+          curl --fail-with-body --silent --show-error \
+            --retry 4 --retry-all-errors --retry-delay 30 --max-time 240 \
+            -X POST "${API_URL%/}/api/internal/scheduled-checks" \
+            -H "Authorization: Bearer ${CRON_SECRET}"

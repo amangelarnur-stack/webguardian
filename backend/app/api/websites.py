@@ -228,7 +228,7 @@ async def create_website(
     db.add(website)
     await db.commit()
     await db.refresh(website)
-    if website.is_active:
+    if website.is_active and settings.MONITORING_MODE != "github_actions":
         try:
             from app.workers.tasks import run_website_check
 

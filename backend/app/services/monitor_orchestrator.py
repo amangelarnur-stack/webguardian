@@ -11,6 +11,7 @@ from uuid import UUID
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.models.monitoring import (
     CheckStatus,
     CheckType,
@@ -468,8 +469,14 @@ async def run_check(website_id: UUID, check_type: str, db: AsyncSession) -> dict
     )
     await db.commit()
 
-    for notif_id in notification_ids:
-        _enqueue_notification_task(notif_id)
+    if settings.MONITORING_MODE == "github_actions":
+        from app.workers.tasks import _deliver_notification
+
+        for notif_id in notification_ids:
+            await _deliver_notification(notif_id)
+    else:
+        for notif_id in notification_ids:
+            _enqueue_notification_task(notif_id)
 
     return {
         "website_id": str(website.id),
@@ -511,8 +518,14 @@ async def run_all_checks(website_id: UUID, db: AsyncSession) -> dict[str, Any]:
     )
     await db.commit()
 
-    for notif_id in notification_ids:
-        _enqueue_notification_task(notif_id)
+    if settings.MONITORING_MODE == "github_actions":
+        from app.workers.tasks import _deliver_notification
+
+        for notif_id in notification_ids:
+            await _deliver_notification(notif_id)
+    else:
+        for notif_id in notification_ids:
+            _enqueue_notification_task(notif_id)
 
     return {
         "website_id": str(website.id),

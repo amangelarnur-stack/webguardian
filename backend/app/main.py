@@ -41,6 +41,7 @@ def _register_api_routers(application: FastAPI) -> None:
         ("app.api.monitoring", "/api/monitoring", ["Monitoring"]),
         ("app.api.notifications", "/api/notifications", ["Notifications"]),
         ("app.api.alerts", "/api/alerts", ["Alerts"]),
+        ("app.api.scheduler", "/api", ["Scheduler"]),
     )
     for module_path, prefix, tags in router_modules:
         if importlib.util.find_spec(module_path) is None:

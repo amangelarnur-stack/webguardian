@@ -28,6 +28,8 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://postgres:postgres@localhost:5432/webguardian"
     )
     REDIS_URL: str = "redis://localhost:6379/0"
+    MONITORING_MODE: str = "celery"
+    MONITORING_CRON_SECRET: str = ""
 
     # Supabase
     SUPABASE_URL: str = ""
