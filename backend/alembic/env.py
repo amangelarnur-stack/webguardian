@@ -1,6 +1,5 @@
 
 import asyncio
-import os
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -21,7 +20,7 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 # Use the application database URL.
-database_url = os.getenv("DATABASE_URL") or settings.DATABASE_URL
+database_url = settings.DATABASE_URL
 config.set_main_option(
     "sqlalchemy.url",
     database_url.replace("%", "%%"),

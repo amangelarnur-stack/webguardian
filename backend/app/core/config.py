@@ -67,6 +67,18 @@ class Settings(BaseSettings):
             ]
         return value
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: Any) -> str:
+        """Adapt managed Postgres URLs to the async SQLAlchemy driver."""
+        if not isinstance(value, str):
+            return value
+        if value.startswith("postgres://"):
+            return value.replace("postgres://", "postgresql+asyncpg://", 1)
+        if value.startswith("postgresql://"):
+            return value.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return value
+
 
 @lru_cache
 def get_settings() -> Settings:
